@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CartContext } from "../Context/CartContext";
 import { fetchAllProducts, searchProducts } from "../api/ProductApi";
 import { AuthContext } from "../Context/authContext";
+import { toast } from "react-toastify";
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -14,10 +15,20 @@ export default function Home() {
   const searchQuery = searchParams.get("search");
   const [category, setCategory] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const { user } = useContext(AuthContext);
+  const { user, isAuthenticated } = useContext(AuthContext);
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const productPerPage = 12;
+  const [totalProducts, setTotalProducts] = useState(0);
+  const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      toast.error("You must be logged in to add to cart");
+      // navigate("/login");
+      return;
+    }
+    addToCart(products);
+    toast.success("Added to cart");
+  };
 
   // Fetch categories
   useEffect(() => {
@@ -38,17 +49,23 @@ export default function Home() {
     const fetchProducts = async () => {
       try {
         let data;
+
         if (searchQuery) {
           data = await searchProducts(searchQuery, productPerPage, currentPage);
         } else if (selectedCategory) {
-          const response = await api.get(
-            `/products/category/${selectedCategory}`
+          const res = await api.get(
+            `/products/category/${selectedCategory}?limit=${productPerPage}&skip=${
+              (currentPage - 1) * productPerPage
+            }`
           );
-          data = response.data.products;
+          data = { products: res.data.products, total: res.data.total };
         } else {
           data = await fetchAllProducts(productPerPage, currentPage);
         }
-        let sortedProducts = [...data];
+
+        setTotalProducts(data.total);
+        let sortedProducts = [...data.products]; // ✅ fix here
+
         if (sortOption === "price-asc") {
           sortedProducts.sort((a, b) => a.price - b.price);
         } else if (sortOption === "price-des") {
@@ -58,11 +75,13 @@ export default function Home() {
         } else if (sortOption === "name-des") {
           sortedProducts.sort((a, b) => b.title.localeCompare(a.title));
         }
+
         setProducts(sortedProducts);
       } catch (error) {
         console.error("Error fetching products", error);
       }
     };
+
     fetchProducts();
   }, [searchQuery, selectedCategory, currentPage, sortOption]);
 
@@ -157,13 +176,14 @@ export default function Home() {
                 </div>
               </Link>
               <button
-                onClick={() => {
-                  if (!user) {
-                    alert("Please login first to add items to cart.");
-                  } else {
-                    addToCart(product);
-                  }
-                }}
+                // onClick={() => {
+                //   if (!user) {
+                //     alert("Please login first to add items to cart.");
+                //   } else {
+                //     addToCart(product);
+                //   }
+                // }}
+                onClick={handleAddToCart}
                 className="w-full px-4 py-2 mt-4 text-white transition duration-200 bg-blue-600 rounded-md hover:bg-blue-700"
               >
                 Add to Cart

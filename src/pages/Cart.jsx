@@ -3,8 +3,7 @@ import { CartContext } from "../Context/CartContext";
 import { Link } from "react-router-dom";
 
 export default function Cart() {
-  const { addToCart, cartItems, clearCart, removeFromCart } =
-    useContext(CartContext);
+  const { cartItems, removeFromCart } = useContext(CartContext);
   if (cartItems.length === 0) {
     return (
       <div className="mt-6 font-semibold text-center text-red-500">

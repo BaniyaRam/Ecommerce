@@ -1,12 +1,17 @@
 import { useContext, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import api from "../../api";
 import { CartContext } from "../Context/CartContext";
+import { AuthContext } from "../Context/authContext";
+import { toast } from "react-toastify";
 
 export default function ProductDetail() {
   const { id } = useParams();
   const [products, setProducts] = useState([]);
   const { addToCart } = useContext(CartContext);
+  const { isAuthenticated, loading } = useContext(AuthContext);
+  const navigate = useNavigate();
+
   useEffect(() => {
     api
       .get(`products/${id}`)
@@ -14,7 +19,17 @@ export default function ProductDetail() {
       .then((data) => setProducts(data))
       .catch((err) => console.error("error fcetching products", err));
   }, [id]);
-  if (!products) return <p>Loading.....</p>;
+  if (loading) return <p>Loading.....</p>;
+
+  const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      toast.error("You must be logged in to add to cart");
+      navigate("/login");
+      return;
+    }
+    addToCart(products);
+    toast.success("Added to cart");
+  };
 
   return (
     <div className="max-w-sm p-4 bg-white rounded-lg shadow-md">
@@ -34,7 +49,7 @@ export default function ProductDetail() {
           ${products.price}
         </p>
         <button
-          onClick={() => addToCart(products)}
+          onClick={handleAddToCart}
           className="w-full px-4 py-2 mt-4 text-white transition duration-200 bg-blue-600 rounded-md hover:bg-blue-700"
         >
           Add to Cart

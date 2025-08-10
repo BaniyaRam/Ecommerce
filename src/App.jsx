@@ -9,6 +9,7 @@ import Footer from "./components/Footer";
 import Add from "./pages/Add";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
+import { ToastContainer } from "react-toastify";
 
 function App() {
   return (
@@ -20,9 +21,10 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/add" element={<Add />} />
         <Route path="/product/:id" element={<ProductDetail />} />
-        <Route path="/cart" element={<Cart/>}/>
+        <Route path="/cart" element={<Cart />} />
       </Routes>
       <Footer />
+      <ToastContainer position="top-right" autoClose={2000} />
     </>
   );
 }

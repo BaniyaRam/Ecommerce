@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
 import { AuthContext } from "../Context/authContext";
+import { toast } from "react-toastify";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -18,7 +19,9 @@ export default function Login() {
       });
       login(res.data);
       navigate("/");
+      toast.success("Login Successful");
     } catch (error) {
+      toast.error("Invalid Credentials");
       console.error("invalid credentials", error);
       return "Login Failed";
     }

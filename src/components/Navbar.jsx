@@ -98,6 +98,8 @@ export default function Navbar() {
                 Logout
               </button>
 
+              <Link to="/add">Add</Link>
+
               {/* ✅ Cart only when logged in */}
               <Link
                 to="/cart"
